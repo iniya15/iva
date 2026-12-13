@@ -474,7 +474,7 @@
       50% { box-shadow: 0 0 0 10px rgba(216, 180, 254, 0.12), 0 0 28px var(--lavender); }
     }
 
-    /* Photo Card: Adapts naturally to exact photo dimensions + clickable lightbox */
+    /* Photo Card */
     .photo-card {
       position: relative;
       width: fit-content;
@@ -546,7 +546,7 @@
       pointer-events: none;
     }
 
-    /* Dual Photo Grid for 6 & 7: keeps natural aspect ratio */
+    /* Dual Photo Grid for 6 & 7 */
     .dual-photos {
       display: flex;
       align-items: center;
@@ -754,13 +754,56 @@
       color: var(--lavender);
     }
 
+    /* Start Gate inside Letter Box */
+    .letter-gate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 220px;
+      gap: 16px;
+    }
+
+    .letter-gate p {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .start-letter-btn {
+      background: linear-gradient(135deg, var(--lavender), var(--baby-pink), var(--baby-blue));
+      background-size: 200% auto;
+      color: #090612;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(249, 168, 212, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-position 0.4s ease;
+    }
+
+    .start-letter-btn:hover, .start-letter-btn:active {
+      transform: translateY(-2px) scale(1.04);
+      background-position: right center;
+      box-shadow: 0 14px 34px rgba(216, 180, 254, 0.45);
+    }
+
     #typed-letter {
+      display: none;
       font-family: 'Fira Code', monospace;
       font-size: clamp(0.95rem, 2vw, 1.08rem);
       line-height: 1.85;
       color: var(--text-main);
       white-space: pre-wrap;
       min-height: 220px;
+    }
+
+    #typed-letter.active {
+      display: block;
     }
 
     .cursor {
@@ -783,14 +826,12 @@
       font-family: 'Fira Code', monospace;
       font-size: 0.8rem;
       cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
+      display: none;
       transition: all 0.3s ease;
     }
 
     .replay-btn.show {
-      opacity: 1;
-      pointer-events: auto;
+      display: inline-block;
     }
 
     .replay-btn:hover, .replay-btn:active {
@@ -1154,7 +1195,7 @@
     </div>
   </section>
 
-  <!-- Final Typing Letter -->
+  <!-- Final Typing Letter with Start Button -->
   <section class="letter-section" id="letterSection">
     <div class="letter-box">
       <div class="letter-header">
@@ -1163,6 +1204,12 @@
         </div>
         <span class="letter-tag">a note from iniya (your favorite person)</span>
       </div>
+
+      <div class="letter-gate" id="letterGate">
+        <p>one last little note waiting for you...</p>
+        <button class="start-letter-btn" id="startLetterBtn">tap to read note ✨</button>
+      </div>
+
       <div id="typed-letter"></div>
       <button class="replay-btn" id="replayBtn">↻ replay note</button>
     </div>
@@ -1350,19 +1397,20 @@
       }, 200);
     });
 
-    // 7. Typing Animation for Final Letter (all lowercase, light & genuine tone)
+    // 7. Start-Button Triggered Typing Animation for Final Letter
     const letterText = `happy 1 month avishikar <3. i'm really glad and happy that you're in my life. hanging out with you makes ordinary days feel special, and i feel lucky to have you around.
 
-you're my best friend first. i know i'm not always the best gf, but i'm trying to be better and i'll keep doing better. i hope you feel the same way too.
+you're my best friend first. i know i'm not always the best gf, but i'm trying to be better and i'll keep doing better. you mean so much to me, and i hope you feel the same way too.
 
 you're stuck tolerating my ass for more days to come, so i apologize in advance lol. thank you so much for being you — i promise to keep annoying you :3.
 
 i hope you like this website lol, this is the least i could do for you :3. here's to many more months with your dummy ass, cutie.`;
 
     const typedEl = document.getElementById("typed-letter");
+    const letterGate = document.getElementById("letterGate");
+    const startLetterBtn = document.getElementById("startLetterBtn");
     const replayBtn = document.getElementById("replayBtn");
     const letterSection = document.getElementById("letterSection");
-    let typingStarted = false;
     let typingTimeout;
 
     function typeWriter(index = 0) {
@@ -1380,15 +1428,17 @@ i hope you like this website lol, this is the least i could do for you :3. here'
       (entries) => {
         if (entries[0].isIntersecting) {
           letterSection.classList.add("visible");
-          if (!typingStarted) {
-            typingStarted = true;
-            setTimeout(() => typeWriter(0), 350);
-          }
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.25 }
     );
     letterObserver.observe(letterSection);
+
+    startLetterBtn.addEventListener("click", () => {
+      letterGate.style.display = "none";
+      typedEl.classList.add("active");
+      typeWriter(0);
+    });
 
     replayBtn.addEventListener("click", () => {
       clearTimeout(typingTimeout);
@@ -1411,7 +1461,7 @@ i hope you like this website lol, this is the least i could do for you :3. here'
       }
     });
 
-    // 9. Ambient Pastel Particles (Lavender, Baby Pink, Baby Blue)
+    // 9. Ambient Pastel Particles
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
     const colors = ["#d8b4fe", "#f9a8d4", "#bae6fd"];
